@@ -1,0 +1,53 @@
+# Dependencies and package stores
+node_modules/
+.pnpm-store/
+
+# Production build and TypeScript cache
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+!.env.example
+
+# Certificates and private keys
+*.pem
+*.key
+*.crt
+*.p12
+
+# Logs and runtime diagnostics
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test coverage and temporary files
+coverage/
+.nyc_output/
+tmp/
+temp/
+
+# Operating system generated files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE and editor configurations
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
