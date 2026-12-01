@@ -1,13 +1,23 @@
-import { ApiError } from "../../utils/ApiError.ts";
-import { findUserByEmail } from "./auth.repository.ts";
-import type { RegisteredUser, SignupInput } from "./auth.types.ts";
+import type { Request, Response } from "express";
+import type { LoginInput, SignupInput } from "./auth.types.ts";
+import * as authService from './auth.service.ts';
+import { sendResponse } from "../../utils/sendResponse.ts";
+import { HTTP_STATUS } from "../../constants/httpStatus.ts";
 
+// handle user signup http request 
+export const signupHandler = async (req: Request, res: Response): Promise<void> => {
 
-export const signup = async(payload: SignupInput): Promise<RegisteredUser> =>{
+    const payload = req.body as SignupInput;
+    const user = await authService.signup(payload)
 
-    const existingUser = await findUserByEmail(payload.email);
+    sendResponse(res, HTTP_STATUS.CREATED, 'User registered successfully', user);
+};
 
-    if(existingUser){
-        throw new ApiError()
-    }
-}
+// handle user login HTTP request 
+export const loginHandler = async (req: Request, res: Response): Promise<void> => {
+
+    const payload = req.body as LoginInput;
+    const result = await authService.login(payload);
+
+    sendResponse(res, HTTP_STATUS.OK, 'Login Successful', result);
+};

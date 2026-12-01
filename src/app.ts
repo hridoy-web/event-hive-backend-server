@@ -3,6 +3,7 @@ import { pool } from './config/db.ts';
 import { HTTP_STATUS } from './constants/httpStatus.ts';
 import { globalErrorHandler } from './middlewares/error.middleware.ts';
 import { notFound } from './middlewares/notFound.middleware.ts';
+import apiRouter from './routes/index.ts';
 
 const app = express();
 
@@ -50,7 +51,7 @@ app.get('/health', async (_req: Request, res: Response) => {
 });
 
 // API routes
-// app.use('/api/v1', apiRouter);
+app.use('/api/v1', apiRouter);
 
 // Handle unmatched routes and errors
 app.use(notFound);
