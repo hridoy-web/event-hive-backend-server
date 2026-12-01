@@ -1,7 +1,7 @@
-import type { NextFunction, Request, Response } from "express";
-import { ApiError } from "../utils/ApiError.ts";
+import type { NextFunction, Request, Response } from 'express';
+import { HTTP_STATUS } from '../constants/httpStatus.ts';
+import { ApiError } from '../utils/ApiError.ts';
 
-// unknown routes to error handler
-export const notFound = (_req: Request, res: Response, next: NextFunction): void => {
-    next(new ApiError(404, 'Route not found'));
+export const notFound = (_req: Request, _res: Response, next: NextFunction): void => {
+  next(new ApiError(HTTP_STATUS.NOT_FOUND, 'Route not found'));
 };

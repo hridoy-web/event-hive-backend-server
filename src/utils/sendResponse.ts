@@ -1,9 +1,10 @@
 import type { Response } from 'express';
+import type { HttpStatusCode } from '../constants/httpStatus.ts';
 
-// Send standardized success JSON response
+// Send standardized JSON success response
 export const sendResponse = <T>(
   res: Response,
-  statusCode: number,
+  statusCode: HttpStatusCode,
   message: string,
   data?: T
 ): void => {

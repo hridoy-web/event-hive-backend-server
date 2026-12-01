@@ -1,52 +1,58 @@
-import express, { type Request, type Response } from 'express'
-import { notFound } from './middlewares/notFound.middleware.ts';
-import { globalErrorHandler } from './middlewares/error.middleware.ts';
+import express, { type Request, type Response } from 'express';
 import { pool } from './config/db.ts';
+import { HTTP_STATUS } from './constants/httpStatus.ts';
+import { globalErrorHandler } from './middlewares/error.middleware.ts';
+import { notFound } from './middlewares/notFound.middleware.ts';
 
 const app = express();
 
 // Parse JSON request bodies
 app.use(express.json({ limit: '16kb' }));
 
-// server root endpoint check
+// Root status check endpoint
 app.get('/', (_req: Request, res: Response) => {
-    res.status(200).json({
-        success: true,
-        message: 'EventHive Server is running smoothly',
-    })
-})
+  res.status(HTTP_STATUS.OK).json({
+    success: true,
+    message: 'EventHive Server is running smoothly',
+  });
+});
 
-// verify database connection health
+// Verify database connection health
 app.get('/health', async (_req: Request, res: Response) => {
-    try {
-        await pool.query('SELECT 1');
-        res.set('Cache-Control', 'no-store');
+  try {
+    await pool.query('SELECT 1');
+    res.set('Cache-Control', 'no-store');
 
-        res.status(200).json({
-            success: true,
-            message: 'Database connection is okay',
-            data: {
-                status: 'ok',
-                db: 'up'
-            }
-        })
+    res.status(HTTP_STATUS.OK).json({
+      success: true,
+      message: 'Database connection is okay',
+      data: {
+        status: 'ok',
+        db: 'up',
+      },
 
-    } catch (error) {
-        console.error('Health check DB error:', error);
-        res.set('Catche-Control', 'no-store');
+    });
 
-        res.status(503).json({
-            success: false,
-            message: 'Database connection is failed',
-            data: {
-                status: 'error',
-                db: 'down'
-            }
-        })
-    }
-})
+  } catch (error) {
+    console.error('Health check DB error:', error);
+    res.set('Cache-Control', 'no-store');
 
-// Handle global errors
+    res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({
+      success: false,
+      message: 'Database connection failed',
+      data: {
+        status: 'error',
+        db: 'down',
+      },
+
+    });
+  }
+});
+
+// API routes
+// app.use('/api/v1', apiRouter);
+
+// Handle unmatched routes and errors
 app.use(notFound);
 app.use(globalErrorHandler);
 
