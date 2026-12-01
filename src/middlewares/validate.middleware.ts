@@ -7,7 +7,9 @@ type ValidationTarget = 'body' | 'query' | 'params';
 // Validate request data using Zod schema
 export const validate = (schema: z.ZodType, target: ValidationTarget = 'body') => {
   return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
-    const result = await schema.safeParseAsync(req[target]);
+
+    const input = target === 'body' ? (req.body ?? {}) : req[target];
+    const result = await schema.safeParseAsync(input);
 
     if (!result.success) {
       const formattedErrors = result.error.issues.map((issue) => ({
@@ -15,7 +17,7 @@ export const validate = (schema: z.ZodType, target: ValidationTarget = 'body') =
         message: issue.message,
       }));
 
-      next(new ApiError(400, 'Validation failed', formattedErrors));
+      next(new ApiError(400, 'Validation Error', formattedErrors));
       return;
     }
 

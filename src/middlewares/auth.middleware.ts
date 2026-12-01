@@ -3,16 +3,28 @@ import type { UserRole } from '../types/express.d.ts';
 import { ApiError } from '../utils/ApiError.ts';
 import { verifyToken } from '../utils/jwt.ts';
 
-// Verify Bearer JWT and attach user
-export const authenticate = (req: Request, _res: Response, next: NextFunction): void => {
-  const authHeader = req.headers.authorization;
+// Support both Bearer and raw tokens
+const extractToken = (authHeader?: string): string | null => {
+  if (!authHeader) return null;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    next(new ApiError(401, 'Authentication token is required'));
-    return;
+  const trimmed = authHeader.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'bearer') return null;
+
+  if (trimmed.toLowerCase().startsWith('bearer ')) {
+    const token = trimmed.slice(7).trim();
+    return token || null;
   }
 
-  const token = authHeader.slice(7).trim();
+  // Reject unsupported schemes containing spaces
+  if (trimmed.includes(' ')) return null;
+
+  return trimmed;
+};
+
+// Verify JWT and attach req.user
+export const authenticate = (req: Request, _res: Response, next: NextFunction): void => {
+  const token = extractToken(req.headers.authorization);
+
   if (!token) {
     next(new ApiError(401, 'Authentication token is required'));
     return;

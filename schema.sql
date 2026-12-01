@@ -49,3 +49,28 @@ CREATE INDEX IF NOT EXISTS idx_bookings_event_status
 
 CREATE INDEX IF NOT EXISTS idx_bookings_attendee_created
   ON bookings (attendee_id, created_at DESC);
+
+-- Auto-update timestamp before row modification
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Attach timestamp triggers to all tables
+CREATE OR REPLACE TRIGGER trg_users_updated_at
+  BEFORE UPDATE ON users
+  FOR EACH ROW
+  EXECUTE FUNCTION set_updated_at();
+
+CREATE OR REPLACE TRIGGER trg_events_updated_at
+  BEFORE UPDATE ON events
+  FOR EACH ROW
+  EXECUTE FUNCTION set_updated_at();
+
+CREATE OR REPLACE TRIGGER trg_bookings_updated_at
+  BEFORE UPDATE ON bookings
+  FOR EACH ROW
+  EXECUTE FUNCTION set_updated_at();
