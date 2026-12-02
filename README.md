@@ -21,7 +21,6 @@ A scalable, concurrency-safe event and ticket booking RESTful backend built with
 | **API Base URL** | `https://event-hive-backend-server.onrender.com/api/v1` | Live |
 | **Server Root** | `https://event-hive-backend-server.onrender.com/` | `200 OK` |
 | **Database Health** | `https://event-hive-backend-server.onrender.com/health` | `200 OK` |
-| **Interview Video** | [Watch Technical Presentation](YOUR_PUBLIC_VIDEO_LINK) | Public |
 
 ---
 
