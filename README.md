@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎟️ EventHive API Server
+# EventHive API Server 🔥
 
 A scalable, concurrency-safe event and ticket booking RESTful backend built with **Express 5**, **TypeScript (Strict Mode)**, and native **PostgreSQL (`pg.Pool`)**.
 
@@ -85,7 +85,7 @@ A scalable, concurrency-safe event and ticket booking RESTful backend built with
 │   ├── app.ts                           # Express app & middleware registration
 │   └── server.ts                        # Server startup & graceful shutdown
 ├── .env.example                         # Environment variable template
-├── .gitignore                         # Ignored files & local secrets
+├── .gitignore                           # Ignored files & local secrets
 ├── package.json                         # Dependencies & npm/pnpm scripts
 ├── pnpm-lock.yaml                       # Deterministic dependency lockfile
 ├── pnpm-workspace.yaml                  # pnpm workspace configuration
@@ -133,10 +133,7 @@ The complete DDL, composite indexes, and `set_updated_at()` triggers are defined
    JWT_EXPIRES_IN=7d
    ```
 
-4. **Initialize database tables**
-   Execute [`schema.sql`](./schema.sql) in your PostgreSQL instance (NeonDB SQL Editor or `psql`).
-
-5. **Run typecheck & start development server**
+4. **Run typecheck & start development server**
    ```bash
    pnpm run typecheck
    pnpm dev
