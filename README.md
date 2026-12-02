@@ -2,7 +2,7 @@
 
 # 🎟️ EventHive API Server
 
-**Scalable, Concurrency-Safe Event & Ticket Booking RESTful Backend**
+A scalable, concurrency-safe event and ticket booking RESTful backend built with **Express 5**, **TypeScript (Strict Mode)**, and native **PostgreSQL (`pg.Pool`)**.
 
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B_LTS-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5.x-000000?style=for-the-badge&logo=express&logoColor=white)
@@ -10,103 +10,100 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-NeonDB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-Validation-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 
-A modular, production-grade backend platform built with **Express 5**, **TypeScript (Strict Mode)**, and native **PostgreSQL (`pg.Pool`)** for community event management, atomic seat-count inventory, and role-based ticket reservations.
-
 </div>
 
 ---
 
-## 🌐 Live Deployment
+## 🚀 Live Deployment & Submission Links
 
-| Service | Endpoint URL | Status |
+| Resource | Public URL | Status |
 | :--- | :--- | :--- |
-| 🚀 **API Base URL** | `https://your-app-name.onrender.com/api/v1` | Active |
-| 🏠 **Server Root** | `https://your-app-name.onrender.com/` | `200 OK` |
-| 💚 **Database Health** | `https://your-app-name.onrender.com/health` | `200 OK` |
+| **API Base URL** | `https://event-hive-backend-server.onrender.com/api/v1` | Live |
+| **Server Root** | `https://event-hive-backend-server.onrender.com/` | `200 OK` |
+| **Database Health** | `https://event-hive-backend-server.onrender.com/health` | `200 OK` |
+| **Interview Video** | [Watch Technical Presentation](YOUR_PUBLIC_VIDEO_LINK) | Public |
 
 ---
 
-## 🛡️ Key Engineering & Security Highlights
+## 🏗️ Architecture, Reusability & Maintainability
 
-- 🏗️ **Domain-Driven Modular Architecture:** Strict separation of concerns across `Route -> Controller -> Service -> Repository -> Validation -> Types` for zero merge conflicts and high maintainability.
-- 🔒 **Race-Condition-Free Seat Inventory:** Ticket bookings, cancellations, and capacity updates execute inside atomic PostgreSQL transactions (`BEGIN ... SELECT ... FOR UPDATE ... COMMIT`) to prevent overselling under concurrent traffic.
-- 💉 **Zero-ORM Parameterized SQL:** 100% raw parameterized queries (`$1, $2`) via `pg.Pool` eliminate SQL injection while enforcing database-level `CHECK`, `UNIQUE`, `NOT NULL`, and `FOREIGN KEY` constraints.
-- 🔑 **Hardened Auth & Boundary Validation:** Password hashing with `bcrypt`, stateless JWT supporting both `Authorization: Bearer <token>` and `Authorization: <token>`, Role-Based Access Control (`attendee` / `organizer`), and `z.strictObject()` mass-assignment protection.
+- **Modular Layered Separation (`Route → Controller → Service → Repository`):** HTTP request handling, business rules, and raw SQL queries live in isolated layers. Each feature (`auth`, `event`, `booking`) is self-contained, preventing merge conflicts and simplifying debugging.
+- **Centralized Reusable Primitives:** Shared parameter validation (`idParamSchema`), operational error classes (`ApiError`), standardized response wrappers (`sendResponse`), and guards (`authenticate`, `authorize`, `validate`) eliminate code duplication across all endpoints.
+- **Concurrency-Safe Atomic Transactions:** Ticket reservations, cancellations, and seat capacity adjustments run inside `BEGIN ... SELECT ... FOR UPDATE ... COMMIT` blocks to prevent race conditions and overselling.
+- **Hardened Security & Strict Type Safety:** End-to-end TypeScript strict mode, 100% parameterized SQL queries (`$1, $2`), `bcrypt` password hashing, and `z.strictObject()` boundary schemas protect against SQL injection and mass assignment.
 
 ---
 
-## 📂 Project Architecture
+## 📂 Project Structure
 
 ```text
-├── docs/                          # Project documentation & assets
-│   └── images/                    # Verified API response screenshots
-│       ├── create-event.png
-│       ├── Tickets-Booked.png
-│       ├── user-login.png
-│       └── user-signUp.png
-├── src/                           # Application source code
-│   ├── config/                    # DB connection pool & env validation
-│   │   ├── db.ts
-│   │   └── env.ts
-│   ├── constants/                 # Standardized HTTP status codes
-│   │   └── httpStatus.ts
-│   ├── middlewares/               # Auth, RBAC, validation & error guards
-│   │   ├── auth.middleware.ts
-│   │   ├── error.middleware.ts
-│   │   ├── notFound.middleware.ts
-│   │   └── validate.middleware.ts
-│   ├── modules/                   # Feature-based domain modules
-│   │   ├── auth/                  # User signup, login & JWT issuance
-│   │   │   ├── auth.controller.ts
-│   │   │   ├── auth.repository.ts
-│   │   │   ├── auth.route.ts
-│   │   │   ├── auth.service.ts
-│   │   │   ├── auth.types.ts
-│   │   │   └── auth.validation.ts
-│   │   ├── booking/               # Ticket booking, history & cancellation
-│   │   │   ├── booking.controller.ts
-│   │   │   ├── booking.repository.ts
-│   │   │   ├── booking.route.ts
-│   │   │   ├── booking.service.ts
-│   │   │   ├── booking.types.ts
-│   │   │   └── booking.validation.ts
-│   │   └── event/                 # Event CRUD, search & seat calculation
-│   │       ├── event.controller.ts
-│   │       ├── event.repository.ts
-│   │       ├── event.route.ts
-│   │       ├── event.service.ts
-│   │       ├── event.types.ts
-│   │       └── event.validation.ts
-│   ├── routes/                    # Central API route registry
-│   │   └── index.ts
-│   ├── types/                     # Global TypeScript type extensions
-│   │   └── express.d.ts
-│   ├── utils/                     # Reusable JWT, error & response helpers
-│   │   ├── ApiError.ts
-│   │   ├── jwt.ts
-│   │   └── sendResponse.ts
-│   ├── validations/               # Shared Zod parameter schemas
-│   │   └── common.validation.ts
-│   ├── app.ts                     # Express app & middleware pipeline
-│   └── server.ts                  # Server entry point & graceful shutdown
-├── .env.example                   # Environment variable template
-├── .gitignore                     # Git ignored files & secrets
-├── package.json                   # Project dependencies & scripts
-├── pnpm-lock.yaml                 # Exact dependency lockfile
-├── pnpm-workspace.yaml            # pnpm workspace configuration
-├── schema.sql                     # PostgreSQL tables, constraints & triggers
-└── tsconfig.json                  # Strict TypeScript compiler config
+├── docs/
+│   └── images/                          # Verified API test screenshots
+├── src/
+│   ├── config/                          # Database pool & environment validation
+│   │   ├── db.ts                        # PostgreSQL connection pool setup
+│   │   └── env.ts                       # Typed environment variable loader
+│   ├── constants/                     # Application-wide constants
+│   │   └── httpStatus.ts                # Standardized HTTP status codes
+│   ├── middlewares/                     # Express request pipeline middlewares
+│   │   ├── auth.middleware.ts           # JWT verification & RBAC guards
+│   │   ├── error.middleware.ts          # Global error & PostgreSQL code handler
+│   │   ├── notFound.middleware.ts       # Unmatched route 404 fallback
+│   │   └── validate.middleware.ts       # Zod body, query & params validator
+│   ├── modules/                         # Domain-driven feature modules
+│   │   ├── auth/                        # Authentication & user registration
+│   │   │   ├── auth.controller.ts       # Signup & login HTTP handlers
+│   │   │   ├── auth.repository.ts       # Parameterized user SQL queries
+│   │   │   ├── auth.route.ts            # Auth endpoint definitions
+│   │   │   ├── auth.service.ts          # Password hashing & JWT token logic
+│   │   │   ├── auth.types.ts            # Auth TypeScript interfaces & DTOs
+│   │   │   └── auth.validation.ts       # Signup & login Zod schemas
+│   │   ├── booking/                     # Ticket reservation & cancellation
+│   │   │   ├── booking.controller.ts    # Booking HTTP request handlers
+│   │   │   ├── booking.repository.ts    # Transactional booking & seat queries
+│   │   │   ├── booking.route.ts         # Protected booking routes
+│   │   │   ├── booking.service.ts       # Atomic seat locking & price logic
+│   │   │   ├── booking.types.ts         # Booking TypeScript interfaces
+│   │   │   └── booking.validation.ts    # Booking payload Zod schema
+│   │   └── event/                       # Event management & search
+│   │       ├── event.controller.ts      # Event CRUD HTTP handlers
+│   │       ├── event.repository.ts      # Event SQL, JOIN & dynamic update queries
+│   │       ├── event.route.ts           # Public & organizer event routes
+│   │       ├── event.service.ts         # Ownership checks & seat recalculation
+│   │       ├── event.types.ts           # Event TypeScript interfaces
+│   │       └── event.validation.ts      # Event create, update & search schemas
+│   ├── routes/                          # Central API router
+│   │   └── index.ts                     # Mounts all /api/v1 module routes
+│   ├── types/                           # Global TypeScript declarations
+│   │   └── express.d.ts                 # Extends Express Request with req.user
+│   ├── utils/                           # Stateless helper utilities
+│   │   ├── ApiError.ts                  # Custom HTTP operational error class
+│   │   ├── jwt.ts                       # JWT signing & payload verification
+│   │   └── sendResponse.ts              # Unified JSON response formatter
+│   ├── validations/                     # Shared validation schemas
+│   │   └── common.validation.ts         # Positive PostgreSQL integer ID validator
+│   ├── app.ts                           # Express app & middleware registration
+│   └── server.ts                        # Server startup & graceful shutdown
+├── .env.example                         # Environment variable template
+├── .gitignore                         # Ignored files & local secrets
+├── package.json                         # Dependencies & npm/pnpm scripts
+├── pnpm-lock.yaml                       # Deterministic dependency lockfile
+├── pnpm-workspace.yaml                  # pnpm workspace configuration
+├── schema.sql                           # PostgreSQL DDL, indexes & triggers
+└── tsconfig.json                        # Strict TypeScript compiler options
 ```
 
 ---
 
-## 🗄️ Database Schema Overview
+## 🗄️ Database Schema & Integrity
 
-| Table | Key Columns & Constraints | Business Integrity Rules |
+The complete DDL, composite indexes, and `set_updated_at()` triggers are defined in [`schema.sql`](./schema.sql).
+
+| Table | Key Columns & Constraints | Integrity & Business Rules |
 | :--- | :--- | :--- |
-| 👤 **`users`** | `id` (PK), `name`, `email` (`UNIQUE`), `password`, `role` (`attendee` \| `organizer`), `created_at`, `updated_at` | Passwords hashed via `bcrypt`; never returned in any API response |
-| 📅 **`events`** | `id` (PK), `title`, `description`, `category`, `date`, `location`, `total_seats` (`> 0`), `available_seats` (`0..total_seats`), `price` (`NUMERIC(10,2) >= 0`), `organizer_id` (FK), `created_at`, `updated_at` | `available_seats` initialized to `total_seats` on creation and recalculated dynamically on updates |
-| 🎫 **`bookings`** | `id` (PK), `event_id` (FK `ON DELETE CASCADE`), `attendee_id` (FK), `tickets_booked` (`> 0`), `total_price` (`NUMERIC(10,2)`), `status` (`confirmed` \| `cancelled`), `created_at`, `updated_at` | Events with `confirmed` bookings cannot be deleted; deleting an event cascades remaining `cancelled` bookings |
+| **users** | `id` (PK), `name`, `email` (`UNIQUE`), `password`, `role` (`attendee` \| `organizer`), `created_at`, `updated_at` | Passwords hashed with `bcrypt` and excluded from all API responses |
+| **events** | `id` (PK), `title`, `description`, `category`, `date`, `location`, `total_seats` (`> 0`), `available_seats` (`0..total_seats`), `price` (`NUMERIC(10,2) >= 0`), `organizer_id` (FK), `created_at`, `updated_at` | `available_seats` defaults to `total_seats` on creation and recalculates dynamically on capacity updates |
+| **bookings** | `id` (PK), `event_id` (FK), `attendee_id` (FK), `tickets_booked` (`> 0`), `total_price` (`NUMERIC(12,2) >= 0`), `status` (`confirmed` \| `cancelled`), `created_at`, `updated_at` | Events with `confirmed` bookings cannot be deleted; deleting an event cascades remaining `cancelled` bookings |
 
 ---
 
@@ -114,17 +111,17 @@ A modular, production-grade backend platform built with **Express 5**, **TypeScr
 
 1. **Clone the repository**
    ```bash
-   git clone [https://github.com/hridoy-web/event-hive-backend-server.git](https://github.com/hridoy-web/event-hive-backend-server.git)
+   git clone https://github.com/hridoy-web/event-hive-backend-server.git
    cd event-hive-backend-server
    ```
 
-2. **Install dependencies with `pnpm`**
+2. **Install dependencies**
    ```bash
    pnpm install
    ```
 
 3. **Configure environment variables**
-   Copy `.env.example` to `.env` and fill in your credentials:
+   Copy `.env.example` to `.env` and set your PostgreSQL and JWT credentials:
    ```bash
    cp .env.example .env
    ```
@@ -136,8 +133,8 @@ A modular, production-grade backend platform built with **Express 5**, **TypeScr
    JWT_EXPIRES_IN=7d
    ```
 
-4. **Initialize PostgreSQL schema**
-   Execute `schema.sql` in your PostgreSQL database (NeonDB SQL Editor or `psql`) to create tables, constraints, and `updated_at` triggers.
+4. **Initialize database tables**
+   Execute [`schema.sql`](./schema.sql) in your PostgreSQL instance (NeonDB SQL Editor or `psql`).
 
 5. **Run typecheck & start development server**
    ```bash
@@ -149,32 +146,27 @@ A modular, production-grade backend platform built with **Express 5**, **TypeScr
 
 ## 📡 API Reference & Verified Responses
 
-All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JSON contracts.
+All endpoints are prefixed with `/api/v1` and follow strict `snake_case` JSON contracts. Protected routes accept both `Authorization: Bearer <JWT_TOKEN>` and `Authorization: <JWT_TOKEN>`.
 
-### 🔐 1. Authentication Module (`/api/v1/auth`)
+### 1. Authentication Module (`/api/v1/auth`)
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/auth/signup` | Public | Register a new `attendee` (default) or `organizer` account (`201 Created`) |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate credentials and issue a signed JWT token (`200 OK`) |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate user credentials and return a signed JWT token (`200 OK`) |
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <strong>User Registration (<code>201 Created</code>)</strong><br/><br/>
-      <img src="./docs/images/user-signUp.png" alt="User Signup Response" />
-    </td>
-    <td width="50%" align="center">
-      <strong>User Login & JWT Issue (<code>200 OK</code>)</strong><br/><br/>
-      <img src="./docs/images/user-login.png" alt="User Login Response" />
-    </td>
-  </tr>
-</table>
+**Verified Response — User Registration (`201 Created`)**
+
+![User Signup Response](./docs/images/user-signUp.png)
+
+**Verified Response — User Login (`200 OK`)**
+
+![User Login Response](./docs/images/user-login.png)
 
 <details>
-<summary>📋 <strong>View Sample Request & Response Payloads (Auth)</strong></summary>
+<summary><strong>Sample Request & Response Payloads (Auth)</strong></summary>
 
-**`POST /api/v1/auth/signup` — Request Body:**
+**`POST /api/v1/auth/signup` — Request Body**
 ```json
 {
   "name": "Sarah Connor",
@@ -184,7 +176,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`POST /api/v1/auth/signup` — Response (`201 Created`):**
+**`POST /api/v1/auth/signup` — Response (`201 Created`)**
 ```json
 {
   "success": true,
@@ -200,7 +192,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`POST /api/v1/auth/login` — Request Body:**
+**`POST /api/v1/auth/login` — Request Body**
 ```json
 {
   "email": "sarah@eventhive.com",
@@ -208,7 +200,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`POST /api/v1/auth/login` — Response (`200 OK`):**
+**`POST /api/v1/auth/login` — Response (`200 OK`)**
 ```json
 {
   "success": true,
@@ -229,26 +221,24 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 
 ---
 
-### 📅 2. Events Module (`/api/v1/events`)
+### 2. Events Module (`/api/v1/events`)
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/v1/events` | `organizer` | Create an event with `organizer_id` extracted from JWT (`201 Created`) |
 | `GET` | `/api/v1/events` | Public | List all events newest-first; supports `?search=` (`ILIKE` on title/description) |
-| `GET` | `/api/v1/events/:id` | Public | Fetch single event details with nested `organizer` object (`200 OK`) |
+| `GET` | `/api/v1/events/:id` | Public | Get single event details including nested `organizer` object (`200 OK`) |
 | `PATCH` | `/api/v1/events/:id` | Owner `organizer` | Partially update event fields and recalculate `available_seats` (`200 OK`) |
 | `DELETE` | `/api/v1/events/:id` | Owner `organizer` | Delete event if zero `confirmed` bookings exist (`200 OK`, `data: null`) |
 
-<div align="center">
-  <br/>
-  <strong>Create Event Endpoint (<code>POST /api/v1/events</code> — <code>201 Created</code>)</strong><br/><br/>
-  <img src="./docs/images/create-event.png" alt="Create Event Response" width="85%" />
-</div>
+**Verified Response — Create Event (`201 Created`)**
+
+![Create Event Response](./docs/images/create-event.png)
 
 <details>
-<summary>📋 <strong>View Sample Request & Response Payloads (Events)</strong></summary>
+<summary><strong>Sample Request & Response Payloads (Events)</strong></summary>
 
-**`POST /api/v1/events` — Request Body (`Authorization: Bearer <JWT_TOKEN>`):**
+**`POST /api/v1/events` — Request Body**
 ```json
 {
   "title": "TypeScript Advanced Architecture",
@@ -261,7 +251,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`POST /api/v1/events` — Response (`201 Created`):**
+**`POST /api/v1/events` — Response (`201 Created`)**
 ```json
 {
   "success": true,
@@ -283,7 +273,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`PATCH /api/v1/events/:id` — Request Body:**
+**`PATCH /api/v1/events/:id` — Request Body**
 ```json
 {
   "title": "TypeScript Masterclass",
@@ -295,7 +285,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 
 ---
 
-### 🎟️ 3. Bookings Module (`/api/v1/bookings`)
+### 3. Bookings Module (`/api/v1/bookings`)
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
@@ -303,16 +293,14 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 | `GET` | `/api/v1/bookings` | Authenticated | Retrieve current user's booking history with nested `event` details (`200 OK`) |
 | `PATCH` | `/api/v1/bookings/:id/cancel` | Booking Owner | Cancel a confirmed booking before event start and restore available seats (`200 OK`) |
 
-<div align="center">
-  <br/>
-  <strong>Book Event Tickets Endpoint (<code>POST /api/v1/bookings</code> — <code>201 Created</code>)</strong><br/><br/>
-  <img src="./docs/images/Tickets-Booked.png" alt="Tickets Booked Response" width="85%" />
-</div>
+**Verified Response — Book Event Tickets (`201 Created`)**
+
+![Tickets Booked Response](./docs/images/Tickets-Booked.png)
 
 <details>
-<summary>📋 <strong>View Sample Request & Response Payloads (Bookings)</strong></summary>
+<summary><strong>Sample Request & Response Payloads (Bookings)</strong></summary>
 
-**`POST /api/v1/bookings` — Request Body (`Authorization: Bearer <JWT_TOKEN>`):**
+**`POST /api/v1/bookings` — Request Body**
 ```json
 {
   "event_id": 1,
@@ -320,7 +308,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`POST /api/v1/bookings` — Response (`201 Created`):**
+**`POST /api/v1/bookings` — Response (`201 Created`)**
 ```json
 {
   "success": true,
@@ -338,7 +326,7 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 }
 ```
 
-**`GET /api/v1/bookings` — Response (`200 OK`):**
+**`GET /api/v1/bookings` — Response (`200 OK`)**
 ```json
 {
   "success": true,
@@ -365,23 +353,24 @@ All endpoints are mounted under `/api/v1` and adhere strictly to `snake_case` JS
 
 ---
 
-## 📦 Standardized Response Format
+## Standardized Response Format
 
-- ✅ **Success Payload:**
-  ```json
-  {
-    "success": true,
-    "message": "Operation description",
-    "data": {}
-  }
-  ```
-- ❌ **Error Payload:**
-  ```json
-  {
-    "success": false,
-    "message": "Validation Error",
-    "errors": [
-      { "field": "tickets_booked", "message": "Must be at least 1" }
-    ]
-  }
-  ```
+**Success Response**
+```json
+{
+  "success": true,
+  "message": "Operation description",
+  "data": {}
+}
+```
+
+**Error Response**
+```json
+{
+  "success": false,
+  "message": "Validation Error",
+  "errors": [
+    { "field": "tickets_booked", "message": "Must be at least 1" }
+  ]
+}
+```
