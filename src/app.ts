@@ -7,22 +7,25 @@ import apiRouter from './routes/index.ts';
 
 const app = express();
 
-// Parse JSON request bodies
+// Parse incoming JSON payloads
 app.use(express.json({ limit: '16kb' }));
 
-// Root status check endpoint
+// Check root endpoint
 app.get('/', (_req: Request, res: Response) => {
+  res.set('Cache-Control', 'no-store');
+
   res.status(HTTP_STATUS.OK).json({
     success: true,
     message: 'EventHive Server is running smoothly',
   });
 });
 
-// Verify database connection health
+// check DB Connection
 app.get('/health', async (_req: Request, res: Response) => {
+  res.set('Cache-Control', 'no-store');
+
   try {
     await pool.query('SELECT 1');
-    res.set('Cache-Control', 'no-store');
 
     res.status(HTTP_STATUS.OK).json({
       success: true,
@@ -30,13 +33,12 @@ app.get('/health', async (_req: Request, res: Response) => {
       data: {
         status: 'ok',
         db: 'up',
+        uptime: Math.floor(process.uptime()),
+        timestamp: new Date().toISOString(),
       },
-
     });
-
   } catch (error) {
     console.error('Health check DB error:', error);
-    res.set('Cache-Control', 'no-store');
 
     res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({
       success: false,
@@ -44,16 +46,16 @@ app.get('/health', async (_req: Request, res: Response) => {
       data: {
         status: 'error',
         db: 'down',
+        timestamp: new Date().toISOString(),
       },
-
     });
   }
 });
 
-// API routes
+// Mount versioned API routes
 app.use('/api/v1', apiRouter);
 
-// Handle unmatched routes and errors
+// Handle 404 and global errors
 app.use(notFound);
 app.use(globalErrorHandler);
 
