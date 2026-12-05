@@ -20,7 +20,8 @@ const globalRoutes: { path: string; route: Router }[] = [
     },
 ];
 
-// Mount all feature routers centrally
+
+
 globalRoutes.forEach(({ path, route }) => {
     apiRouter.use(path, route)
 });
